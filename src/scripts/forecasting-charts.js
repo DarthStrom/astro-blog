@@ -44,56 +44,6 @@ const getCycleTime = (item) => {
 
 const eightyFifthCycle = quantile(completedItems, 0.85, getCycleTime);
 
-const cycleTimeChart = echarts.init(document.querySelector(cycleTimeDiv));
-window.addEventListener("resize", () => cycleTimeChart.resize());
-
-cycleTimeChart.setOption({
-  title: {
-    text: "Cycle Time",
-  },
-  xAxis: {
-    axisLabel: { formatter: "{M}/{d}" },
-    name: "Completion Date",
-    nameGap: 35,
-    nameLocation: "middle",
-    type: "time",
-  },
-  yAxis: {
-    name: "Elapsed Days",
-    nameGap: 35,
-    nameLocation: "middle",
-    nameRotate: 90,
-  },
-  series: [
-    {
-      type: "scatter",
-      animationDuration: 500,
-      data: completedItems.map((c) => [c.doneDate, getCycleTime(c)]),
-      tooltip: {
-        valueFormatter: (value) => value + (value === 1 ? " day" : " days"),
-      },
-    },
-    {
-      type: "line",
-      animationDuration: 500,
-      symbol: "none",
-      endLabel: {
-        show: true,
-        formatter: "85th percentile\n{@[1]} days or less",
-        fontSize: 16,
-        offset: [-115, -20],
-      },
-      data: [
-        [earliestDate, eightyFifthCycle],
-        [latestDate, eightyFifthCycle],
-      ],
-    },
-  ],
-  tooltip: {
-    trigger: "item",
-  },
-});
-
 const makeDateRange = (firstDate, lastDate) => {
   let result = {};
 
@@ -151,57 +101,193 @@ for (let i = 0; counted <= iterations * 0.85; i++) {
   counted += histogramData[i][1];
 }
 
-const monteCarloChart = echarts.init(document.querySelector(monteCarloDiv));
-window.addEventListener("resize", () => monteCarloChart.resize());
-
-monteCarloChart.setOption({
-  title: {
-    text: `Monte Carlo Simulation (${iterations} runs)`,
-  },
-  xAxis: {
-    axisLabel: { formatter: "{M}/{d}" },
-    name: "Completion Date",
-    nameGap: 35,
-    nameLocation: "middle",
-    type: "time",
-  },
-  yAxis: {
-    name: "Occurrences",
-    nameGap: 35,
-    nameLocation: "middle",
-    nameRotate: 90,
-  },
-  series: [
-    {
-      type: "bar",
-      animationDuration: 500,
-      barWidth: "99%",
-      label: {
-        show: true,
-        position: "top",
-      },
-      data: histogramData,
-      tooltip: {
-        formatter: (params) => params["value"][0].toDateString(),
-      },
-    },
-    {
-      type: "line",
-      animationDuration: 500,
-      symbol: "none",
-      endLabel: {
-        show: true,
-        formatter: (params) =>
-          "85th percentile\n" + params["value"][0].toDateString(),
-        fontSize: 16,
-      },
-      data: [
-        [eightyFifthCompletion, 0],
-        [eightyFifthCompletion, Math.max(...histogramData.map((e) => e[1]))],
-      ],
-    },
-  ],
-  tooltip: {
-    trigger: "item",
-  },
+const getTheme = (isDark) => ({
+  ink: isDark ? "#e6edf3" : "#11141a",
+  muted: isDark ? "#919ba6" : "#4d5868",
+  border: isDark ? "#2b333f" : "#d5dce6",
+  accent: isDark ? "#6ca8ff" : "#1d4ed8",
+  panel: isDark ? "#161b22" : "#ffffff",
+  fontSans:
+    'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  fontMono:
+    '"Fira Code", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace',
 });
+
+const cycleEl = document.querySelector(cycleTimeDiv);
+const monteEl = document.querySelector(monteCarloDiv);
+
+if (cycleEl && monteEl) {
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const animationDuration = prefersReducedMotion ? 0 : 500;
+
+  const cycleTimeChart = echarts.init(cycleEl);
+  const monteCarloChart = echarts.init(monteEl);
+
+  const applyTheme = (isDark) => {
+    const t = getTheme(isDark);
+
+    cycleTimeChart.setOption({
+      backgroundColor: "transparent",
+      title: {
+        text: "Cycle Time",
+        textStyle: {
+          color: t.ink,
+          fontFamily: t.fontMono,
+          fontSize: 14,
+          fontWeight: 600,
+        },
+      },
+      xAxis: {
+        axisLabel: {
+          formatter: "{M}/{d}",
+          color: t.muted,
+          fontFamily: t.fontMono,
+        },
+        axisLine: { lineStyle: { color: t.border } },
+        splitLine: { lineStyle: { color: t.border } },
+        name: "Completion Date",
+        nameGap: 35,
+        nameLocation: "middle",
+        nameTextStyle: { color: t.muted, fontFamily: t.fontSans },
+        type: "time",
+      },
+      yAxis: {
+        axisLabel: { color: t.muted, fontFamily: t.fontMono },
+        axisLine: { lineStyle: { color: t.border } },
+        splitLine: { lineStyle: { color: t.border } },
+        name: "Elapsed Days",
+        nameGap: 35,
+        nameLocation: "middle",
+        nameRotate: 90,
+        nameTextStyle: { color: t.muted, fontFamily: t.fontSans },
+      },
+      series: [
+        {
+          type: "scatter",
+          animationDuration,
+          itemStyle: { color: t.accent },
+          data: completedItems.map((c) => [c.doneDate, getCycleTime(c)]),
+          tooltip: {
+            valueFormatter: (value) => value + (value === 1 ? " day" : " days"),
+          },
+        },
+        {
+          type: "line",
+          animationDuration,
+          symbol: "none",
+          lineStyle: { color: t.ink, type: "dashed", width: 1.5 },
+          endLabel: {
+            show: true,
+            formatter: "85th percentile\n{@[1]} days or less",
+            color: t.ink,
+            fontFamily: t.fontMono,
+            fontSize: 12,
+            offset: [-125, -22],
+          },
+          data: [
+            [earliestDate, eightyFifthCycle],
+            [latestDate, eightyFifthCycle],
+          ],
+        },
+      ],
+      tooltip: {
+        trigger: "item",
+        backgroundColor: t.panel,
+        borderColor: t.border,
+        textStyle: { color: t.ink, fontFamily: t.fontMono },
+      },
+    });
+
+    monteCarloChart.setOption({
+      backgroundColor: "transparent",
+      title: {
+        text: `Monte Carlo Simulation (${iterations} runs)`,
+        textStyle: {
+          color: t.ink,
+          fontFamily: t.fontMono,
+          fontSize: 14,
+          fontWeight: 600,
+        },
+      },
+      xAxis: {
+        axisLabel: {
+          formatter: "{M}/{d}",
+          hideOverlap: true,
+          color: t.muted,
+          fontFamily: t.fontMono,
+        },
+        axisLine: { lineStyle: { color: t.border } },
+        splitLine: { lineStyle: { color: t.border } },
+        name: "Completion Date",
+        nameGap: 35,
+        nameLocation: "middle",
+        nameTextStyle: { color: t.muted, fontFamily: t.fontSans },
+        type: "time",
+      },
+      yAxis: {
+        axisLabel: { color: t.muted, fontFamily: t.fontMono },
+        axisLine: { lineStyle: { color: t.border } },
+        splitLine: { lineStyle: { color: t.border } },
+        name: "Occurrences",
+        nameGap: 35,
+        nameLocation: "middle",
+        nameRotate: 90,
+        nameTextStyle: { color: t.muted, fontFamily: t.fontSans },
+      },
+      series: [
+        {
+          type: "bar",
+          animationDuration,
+          barWidth: "99%",
+          itemStyle: { color: t.accent },
+          label: {
+            show: true,
+            position: "top",
+            color: t.muted,
+            fontFamily: t.fontMono,
+            fontSize: 10,
+          },
+          data: histogramData,
+          tooltip: {
+            formatter: (params) => params["value"][0].toDateString(),
+          },
+        },
+        {
+          type: "line",
+          animationDuration,
+          symbol: "none",
+          lineStyle: { color: t.ink, type: "dashed", width: 1.5 },
+          endLabel: {
+            show: true,
+            formatter: (params) =>
+              "85th percentile\n" + params["value"][0].toDateString(),
+            color: t.ink,
+            fontFamily: t.fontMono,
+            fontSize: 12,
+          },
+          data: [
+            [eightyFifthCompletion, 0],
+            [eightyFifthCompletion, Math.max(...histogramData.map((e) => e[1]))],
+          ],
+        },
+      ],
+      tooltip: {
+        trigger: "item",
+        backgroundColor: t.panel,
+        borderColor: t.border,
+        textStyle: { color: t.ink, fontFamily: t.fontMono },
+      },
+    });
+  };
+
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  applyTheme(darkQuery.matches);
+  darkQuery.addEventListener("change", (event) => applyTheme(event.matches));
+
+  window.addEventListener("resize", () => {
+    cycleTimeChart.resize();
+    monteCarloChart.resize();
+  });
+}
