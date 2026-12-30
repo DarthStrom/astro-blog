@@ -214,6 +214,7 @@ if (cycleEl && monteEl) {
       xAxis: {
         axisLabel: {
           formatter: "{M}/{d}",
+          hideOverlap: true,
           color: t.muted,
           fontFamily: t.fontMono,
         },

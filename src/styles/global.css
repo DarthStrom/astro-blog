@@ -252,7 +252,7 @@ tbody tr:last-child td {
 	top: 0;
 	padding: 0.5rem 0.9rem;
 	background: var(--accent);
-	color: #fff;
+	color: var(--bg);
 	font-family: var(--font-mono);
 	font-size: 0.8rem;
 	text-decoration: none;
@@ -262,7 +262,7 @@ tbody tr:last-child td {
 .skip-link:focus {
 	left: 0.75rem;
 	top: 0.75rem;
-	color: #fff;
+	color: var(--bg);
 }
 
 .sr-only {
