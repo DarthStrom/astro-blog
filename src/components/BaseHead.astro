@@ -29,7 +29,8 @@ const { title, description, image = '/images/abstract.jpg', article } = Astro.pr
 <meta name="generator" content={Astro.generator} />
 
 <!-- Font preloads -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css" />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

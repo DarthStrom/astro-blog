@@ -4,30 +4,56 @@ import SocialLinks from './SocialLinks.astro';
 const today = new Date();
 ---
 
-<footer>
-	&copy; {today.getFullYear()} Jason Duffy. All rights reserved. <a href="/rss.xml">RSS</a>
-	<div class="social-links">
-		<SocialLinks />
+<footer class="site-footer">
+	<div class="wrap footer-inner">
+		<div class="footer-left">
+			<span>&copy; {today.getFullYear()} Jason Duffy. All rights reserved.</span>
+			<a href="/rss.xml">RSS</a>
+		</div>
+		<div class="footer-social">
+			<SocialLinks />
+		</div>
 	</div>
 </footer>
+
 <style>
-	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
+	.site-footer {
+		background: var(--panel);
+		border-top: 1px solid var(--border);
+		padding: 1.75rem 0 2.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		color: var(--muted);
 	}
-	.social-links {
+
+	.footer-inner {
 		display: flex;
-		justify-content: center;
-		gap: 1em;
-		margin-top: 1em;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
 	}
-	.social-links :global(a) {
+
+	.footer-left {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.25rem;
+	}
+
+	.footer-left a {
+		color: var(--muted);
 		text-decoration: none;
-		color: rgb(var(--gray));
 	}
-	.social-links :global(a:hover) {
-		color: rgb(var(--gray-dark));
+
+	.footer-left a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+
+	.footer-social {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
 	}
 </style>
